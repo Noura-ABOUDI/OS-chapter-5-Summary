@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5 – Linux Users, Groups & Permissions Lab</title>
+<style>
+:root{--b:#0b3d91;--b2:#e8eefb;--y:#ffc20e;--ink:#12213f;--g:#2e9e5b;--r:#d23b3b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#f6f8fd}
+#side{position:fixed;inset:0 auto 0 0;width:250px;background:var(--b);color:#fff;overflow:auto;padding:10px 0 290px;z-index:5;transition:transform .2s}
+#side h1{font-size:15px;margin:4px 14px 8px}#side small{display:block;margin:0 14px 8px;color:#b9cdf7}
+#side a{display:block;padding:7px 14px;color:#dbe6ff;font-size:14px;border-left:4px solid transparent;cursor:pointer}
+#side a.on{background:#08306f;border-color:var(--y);color:#fff}#side a.ok::after{content:" ✓";color:var(--y)}
+#bar{height:6px;background:#08306f;margin:0 14px 10px;border-radius:3px}#bar i{display:block;height:100%;background:var(--y);width:0;border-radius:3px;transition:width .4s}
+main{margin-left:250px;padding:18px 24px 300px;max-width:1000px}
+#menu{display:none;position:fixed;top:8px;right:8px;z-index:6}
+h2{color:var(--b);border-bottom:4px solid var(--y);padding-bottom:6px}h3{color:var(--b)}h4{margin:0 0 4px;color:var(--b)}
+.c,.cmd,.qz,.w{background:#fff;border:1px solid #d5def0;border-radius:8px;padding:10px 14px}.w,.qz{margin:14px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cmd{display:flex;gap:10px;align-items:flex-start;margin:6px 0;flex-wrap:wrap}.cmd button{font:13px ui-monospace,Consolas,monospace}.cmd span{flex:1;min-width:200px}
+button{cursor:pointer;border:1px solid var(--b);background:#fff;color:var(--b);border-radius:6px;padding:6px 10px;font:inherit;margin:2px}button:hover{background:var(--b2)}
+button.pri,button.sel{background:var(--b);color:#fff}button:focus-visible,input:focus-visible{outline:3px solid var(--y)}
+code,.mini{font-family:ui-monospace,Consolas,monospace;background:#eef2fb;padding:1px 5px;border-radius:4px;font-size:.92em}.mini{display:block;padding:8px;margin:6px 0;white-space:pre-wrap}
+.n{color:#41507a;font-size:14px}.fb.ok{color:var(--g);font-weight:600}.fb.no{color:var(--r)}.good{background:#d5f2e0}.bad{background:#fbdcdc}.qz button{display:block;width:100%;text-align:left}
+.ab{margin:3px 0;padding:4px 8px;border-radius:5px;transition:.3s}.ab.ok{background:#e0f4e8}.ab.no{background:#fbe4e4}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.chip{background:var(--b);color:#fff;border-radius:14px;padding:3px 12px;transition:.4s;cursor:default}.chip.new{background:var(--g);animation:pop .5s}.chip.lost{background:#ccc;text-decoration:line-through}
+.gbox{border:2px dashed var(--b);border-radius:10px;padding:8px;min-height:70px;background:var(--b2)}.gbox .chip{cursor:pointer}
+.dia{text-align:center}.row{display:flex;justify-content:center;gap:16px;margin:12px 0;flex-wrap:wrap}.sys{display:inline-block;background:var(--b);color:#fff;padding:8px 20px;border-radius:8px}
+.pp,.bx{background:var(--b2);border:2px solid var(--b);border-radius:10px;padding:8px 16px;display:flex;flex-direction:column;font-size:26px;transition:.5s}.pp b,.bx{font-size:15px}.pp small,.bx small{font-size:12px}
+.gb{background:var(--y);padding:8px 16px;border-radius:10px}.go .pp,.go .gb{animation:pop .5s var(--d) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.8)}}
+.st{padding-left:20px}.st li{opacity:.3;transition:.4s}.st li.on{opacity:1;font-weight:600}.vis{display:flex;gap:14px}.gone{opacity:.1;transform:scale(.7)}.orph{border-style:dashed;background:#fff3cd}
+.pw span.f{cursor:pointer;padding:2px 4px;border-radius:4px;font:18px ui-monospace,monospace;background:#fff6d6}.pw span.f:hover,.pw span.f.sel{background:var(--y)}
+.ps{font:32px ui-monospace,monospace;letter-spacing:4px}.pc{cursor:pointer;padding:0 3px;border-radius:4px}.pc:hover{background:var(--y)}.ct{background:#ccc}.c1{background:#bfe3a3}.c2{background:#f7c08a}.c3{background:#e59b94}
+.lab span{display:inline-block;margin-right:20px;font-size:13px;color:#41507a}
+.tn{padding:3px 8px;margin:2px 0;border-radius:5px;border:1px solid #d5def0}.tn.chg{animation:fl 1s;background:#e0f4e8}@keyframes fl{from{background:var(--y)}}
+.pt td,.pt th{padding:4px 12px;text-align:left}.big{font-size:20px;font-weight:700;color:var(--b)}
+#term{position:fixed;left:250px;right:0;bottom:0;height:272px;background:#300a24;color:#eee;z-index:4;display:flex;flex-direction:column;box-shadow:0 -4px 14px #0004;font:14px ui-monospace,Consolas,monospace}
+#term.min{height:38px}#th{background:#4a1a3a;padding:5px 10px;display:flex;gap:6px;align-items:center;font:13px system-ui}#th b{flex:1;color:var(--y)}#th button{padding:2px 8px;font-size:12px}
+#out{flex:1;overflow:auto;padding:6px 10px;white-space:pre-wrap;word-break:break-word}#inl{display:flex;padding:4px 10px;gap:6px;align-items:center}
+#in{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:0}.pu{color:#8ae234;font-weight:700}.pp2,.pp3{color:#729fcf}.dr{color:#729fcf;font-weight:700}.er{color:#ff7b7b}.nt{color:#fcaf3e}.ls{color:#dcd}
+#inl button{padding:2px 10px}
+@media(max-width:800px){#side{transform:translateX(-100%)}#side.open{transform:none}main{margin-left:0;padding:50px 12px 300px}#term{left:0}#menu{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<button id="menu" class="pri" onclick="$('#side').classList.toggle('open')" aria-label="Menu">☰ Menu</button>
+<nav id="side"><h1>Horizon · Chapter 5<br>Linux Users, Groups &amp; Permissions</h1><small>Dr. Noura ABOUDI · 2025-2026</small><div id="bar"><i></i></div><div id="nav"></div></nav>
+<main id="main"></main>
+<div id="term"><div id="th"><b>🧪 Simulated Ubuntu terminal – a safe sandbox, never touches your computer</b><button onclick="exec('help')">help</button><button onclick="$('#out').innerHTML=''">Clear</button><button onclick="resetSim()">Reset system</button><button onclick="$('#term').classList.toggle('min')">▁ ▭</button></div>
+<div id="out"></div><div id="inl"><span id="pr"></span><input id="in" autocomplete="off" spellcheck="false" aria-label="Terminal command"><button class="pri" onclick="runIn()">Run</button></div></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+/* ====================== SIMULATED LINUX (pure JS, no eval) ====================== */
+let S;
+const N=(u,g,m,t="d",c="")=>({t,u,g,m,c});
+function init(){S={users:{root:{uid:0,gid:0,home:"/root",shell:"/bin/bash",gecos:"root",g2:[],pw:1},student:{uid:1000,gid:1000,home:"/home/student",shell:"/bin/bash",gecos:"Student",g2:["sudo"],pw:1}},
+groups:{root:0,sudo:27,staff:50,student:1000},root:false,
+fs:{"/":N(0,0,755),"/home":N(0,0,755),"/root":N(0,0,700),"/etc":N(0,0,755),"/home/student":N(1000,1000,755),
+"/home/student/script.sh":N(1000,1000,644,"-","#!/bin/bash\necho Hello"),"/home/student/notes.txt":N(1000,1000,644,"-","Remember: chmod +x script.sh"),
+"/home/student/project":N(1000,1000,755),"/home/student/project/report.txt":N(1000,1000,644,"-","Q4 report"),
+"/home/student/project/src":N(1000,1000,755),"/home/student/project/src/main.c":N(1000,1000,644,"-","int main(){}")},
+cwd:"/home/student",user:"student",stack:[],used:{},hist:[],hi:0}}
+const U=()=>S.users[S.user];
+const uname=id=>Object.keys(S.users).find(n=>S.users[n].uid==id)||String(id);
+const gname=id=>Object.keys(S.groups).find(n=>S.groups[n]==id)||String(id);
+const nextId=(v,s=1000)=>{let i=s;while(v.includes(i))i++;return i};
+const allG=n=>{const u=S.users[n];return [gname(u.gid),...u.g2.filter(g=>g in S.groups&&S.groups[g]!=u.gid)]};
+const modeStr=m=>(m.t=="d"?"d":"-")+[6,3,0].map(s=>"rwx".split("").map((c,i)=>(m.m>>s)&(4>>i)?c:"-").join("")).join("");
+function can(n,b){if(S.root||S.user=="root")return true;let sh=0;if(U().uid===n.u)sh=6;else if(allG(S.user).some(g=>S.groups[g]===n.g))sh=3;return((n.m>>sh)&b)!==0}
+function rp(p){if(p==="~"||p.startsWith("~/"))p=U().home+p.slice(1);const o=[];for(const x of(p[0]=="/"?p:S.cwd+"/"+p).split("/")){if(!x||x===".")continue;if(x==="..")o.pop();else o.push(x)}return"/"+o.join("/")}
+const kids=p=>{const b=p==="/"?"/":p+"/";return Object.keys(S.fs).filter(k=>k!==p&&k.startsWith(b)&&!k.slice(b.length).includes("/")).map(k=>k.split("/").pop()).sort()};
+const sub=p=>Object.keys(S.fs).filter(k=>k===p||k.startsWith(p+"/"));
+const need=(r,c)=>{if(!r)throw`${c}: Permission denied.\n[hint] You are a normal user ($). Administrative commands need root – prefix with sudo.`};
+const NAME=/^[A-Za-z_][A-Za-z0-9_-]*$/;
+function mk(x,t,msg){const p=rp(x);if(S.fs[p]){if(t=="d")throw`${msg} '${x}': File exists`;return}const par=p.slice(0,p.lastIndexOf("/"))||"/",pn=S.fs[par];
+if(!pn)throw`${msg} '${x}': No such file or directory`;if(!can(pn,2))throw`${msg} '${x}': Permission denied`;
+const r=S.root||S.user=="root";S.fs[p]=N(r?0:U().uid,r?0:U().gid,t=="d"?755:644,t,"")}
+function newMode(m,md){if(/^[0-7]+$/.test(md))return parseInt(md.slice(-3),8);
+md.split(",").forEach(c=>{const[,w,op,ps]=c.match(/^([ugoa]*)([-+=])([rwx]*)$/);const v=[...ps].reduce((s,p)=>s|{r:4,w:2,x:1}[p],0);
+(w||"a").replace("a","ugo").split("").forEach(t=>{const s={u:6,g:3,o:0}[t];m=op=="+"?m|(v<<s):op=="-"?m&~(v<<s):(m&~(7<<s))|(v<<s)})});return m}
+const T=()=>$("#out");
+function P(t,c=""){T().insertAdjacentHTML("beforeend",`<div class="${c}">${esc(t)||"&nbsp;"}</div>`)}
+const C={
+help(){P("Supported: whoami id pwd cd ls[-l -d] mkdir touch cat sudo su exit useradd userdel passwd usermod groupadd groupdel groups chown[-R] chmod clear\nShortcuts: ↑/↓ history, Ctrl+D = exit, Ctrl+L = clear","nt")},
+clear(){T().innerHTML=""},whoami(){P(S.user)},pwd(){P(S.cwd)},
+id(a){const n=a[0]||S.user,u=S.users[n];if(!u)throw`id: '${n}': no such user`;P(`uid=${u.uid}(${n}) gid=${u.gid}(${gname(u.gid)}) groups=`+allG(n).map(g=>S.groups[g]+"("+g+")").join(","))},
+groups(a){const n=a[0]||S.user;if(!S.users[n])throw`groups: '${n}': no such user`;P((a[0]?n+" : ":"")+allG(n).join(" "))},
+cd(a){const p=rp(a[0]||"~"),n=S.fs[p];if(!n)throw`bash: cd: ${a[0]}: No such file or directory`;if(n.t!="d")throw`bash: cd: ${a[0]}: Not a directory`;if(!can(n,1))throw`bash: cd: ${a[0]}: Permission denied`;S.cwd=p},
+ls(a){const fl=a.filter(x=>x[0]=="-").join(""),ps=a.filter(x=>x[0]!="-"),l=fl.includes("l"),d=fl.includes("d");
+(ps.length?ps:["."]).forEach(x=>{const p=rp(x),n=S.fs[p];if(!n)throw`ls: cannot access '${x}': No such file or directory`;let it;
+if(n.t=="d"&&!d){if(!can(n,4))throw`ls: cannot open directory '${x}': Permission denied`;it=kids(p).map(k=>[k,(p=="/"?"":p)+"/"+k])}else it=[[x,p]];
+if(l){const rows=it.map(([k,q])=>{const m=S.fs[q];return[modeStr(m),uname(m.u),gname(m.g),m.t=="d"?4096:m.c.length,k]});
+const w1=Math.max(0,...rows.map(r=>r[1].length)),w2=Math.max(0,...rows.map(r=>r[2].length));if(n.t=="d"&&!d)P("total "+it.length*4);
+rows.forEach(r=>P(`${r[0]} 1 ${r[1].padEnd(w1)} ${r[2].padEnd(w2)} ${String(r[3]).padStart(4)} Dec  7 10:00 ${r[4]}`,"ls"))}
+else T().insertAdjacentHTML("beforeend","<div>"+it.map(([k,q])=>`<span class="${S.fs[q].t=="d"?"dr":""}">${esc(k)}</span>`).join("  ")+"</div>")})},
+mkdir(a){if(!a.length)throw"mkdir: missing operand";a.filter(x=>x[0]!="-").forEach(x=>mk(x,"d","mkdir: cannot create directory"))},
+touch(a){if(!a.length)throw"touch: missing file operand";a.forEach(x=>mk(x,"-","touch: cannot touch"))},
+cat(a){if(!a.length)throw"cat: missing file operand";a.forEach(x=>{const p=rp(x);
+if(p=="/etc/passwd")return Object.entries(S.users).sort((m,n)=>m[1].uid-n[1].uid).forEach(([n,u])=>P(`${n}:x:${u.uid}:${u.gid}:${u.gecos}:${u.home}:${u.shell}`));
+if(p=="/etc/group")return Object.entries(S.groups).forEach(([g,id])=>P(`${g}:x:${id}:`+Object.keys(S.users).filter(n=>S.users[n].g2.includes(g)).join(",")));
+const n=S.fs[p];if(!n)throw`cat: ${x}: No such file or directory`;if(n.t=="d")throw`cat: ${x}: Is a directory`;if(!can(n,4))throw`cat: ${x}: Permission denied`;n.c.split("\n").forEach(l=>P(l))})},
+su(a,r){const t=a.find(x=>x[0]!="-")||"root",u=S.users[t];if(!u)throw`su: user ${t} does not exist or the user entry does not contain all the required fields`;
+if(!r&&S.user!="root")P("Password: (simulated – accepted)","nt");S.stack.push(S.user);S.user=t;S.cwd=S.fs[u.home]?u.home:"/"},
+exit(){if(!S.stack.length)return P("logout\n[sim] This is the original session – nothing to exit. (Use it after su / sudo su.)","nt");S.user=S.stack.pop();S.cwd=S.fs[U().home]?U().home:"/"},
+useradd(a,r){need(r,"useradd");const o={};let nm;
+for(let i=0;i<a.length;i++){const x=a[i];if(x=="-m")o.m=1;else if(["-d","-g","-s","-c"].includes(x)){o[x[1]]=a[++i];if(o[x[1]]===undefined)throw`useradd: option requires an argument -- '${x[1]}'`}else if(x[0]=="-")throw`useradd: invalid option -- '${x.slice(1)}'`;else nm=x}
+if(!nm)throw"Usage: useradd [options] LOGIN\nYou must provide at least one parameter: the username to create.";
+if(!NAME.test(nm))throw`useradd: invalid user name '${nm}'`;if(S.users[nm])throw`useradd: user '${nm}' already exists`;
+let gid;if(o.g){if(!(o.g in S.groups))throw`useradd: group '${o.g}' does not exist`;gid=S.groups[o.g]}
+else{if(nm in S.groups)throw`useradd: group ${nm} exists - if you want to add this user to that group, use -g.`;gid=nextId(Object.values(S.groups));S.groups[nm]=gid}
+const uid=nextId(Object.values(S.users).map(u=>u.uid)),home=o.d||"/home/"+nm;
+S.users[nm]={uid,gid,home,shell:o.s||"/bin/sh",gecos:o.c||"",g2:[],pw:0};if(o.m)S.fs[home]=N(uid,gid,755);
+P(`[sim] user '${nm}' created: UID=${uid}, GID=${gid}, home=${home}${o.m?" (created)":" (NOT created – add -m)"}, no password yet`,"nt")},
+userdel(a,r){need(r,"userdel");const rm=a.includes("-r")||a.includes("--remove"),nm=a.filter(x=>x[0]!="-").pop();if(!nm)throw"Usage: userdel [options] LOGIN";
+const u=S.users[nm];if(!u)throw`userdel: user '${nm}' does not exist`;if(nm==S.user||S.stack.includes(nm))throw`userdel: user ${nm} is currently used by process 1`;
+delete S.users[nm];if(S.groups[nm]===u.gid&&!Object.values(S.users).some(x=>x.gid===u.gid))delete S.groups[nm];
+if(rm){sub(u.home).forEach(k=>delete S.fs[k]);P(`[sim] account '${nm}' AND home ${u.home} deleted`,"nt")}else P(`[sim] account '${nm}' deleted; ${u.home} is still on disk (files now owned by orphan UID ${u.uid})`,"nt")},
+passwd(a,r){const nm=a[0]||S.user,u=S.users[nm];if(!u)throw`passwd: user '${nm}' does not exist`;
+if(nm!=S.user&&!r)throw`passwd: You may not view or modify password information for ${nm}.\n[hint] Only root can set another user's password: sudo passwd ${nm}`;
+P("New password: ********");P("Retype new password: ********");P("passwd: password updated successfully");u.pw=1},
+usermod(a,r){need(r,"usermod");const o={};let nm,add=0;
+for(let i=0;i<a.length;i++){const x=a[i];if(x=="-aG"||x=="-Ga"){add=1;o.G=a[++i]}else if(x=="-a")add=1;else if(["-G","-g","-l"].includes(x)){o[x[1]]=a[++i];if(o[x[1]]===undefined)throw`usermod: option requires an argument -- '${x[1]}'`}else if(x[0]=="-")throw`usermod: invalid option -- '${x.slice(1)}'`;else nm=x}
+if(add&&o.G===undefined)throw"usermod: -a flag is only allowed with the -G flag";if(!nm)throw"Usage: usermod [options] LOGIN";
+const u=S.users[nm];if(!u)throw`usermod: user '${nm}' does not exist`;if(o.g&&!(o.g in S.groups))throw`usermod: group '${o.g}' does not exist`;
+let gl;if(o.G!==undefined){gl=o.G.split(",").filter(Boolean);gl.forEach(g=>{if(!(g in S.groups))throw`usermod: group '${g}' does not exist`})}
+if(o.l&&S.users[o.l])throw`usermod: user '${o.l}' already exists`;
+if(o.g)u.gid=S.groups[o.g];if(gl)u.g2=add?[...new Set([...u.g2,...gl])]:gl;if(o.l){S.users[o.l]=u;delete S.users[nm];if(S.user==nm)S.user=o.l}
+P("[sim] "+(gl?(add?"groups APPENDED -> ":"secondary groups REPLACED -> ")+allG(o.l||nm).join(", "):"account updated"),"nt")},
+groupadd(a,r){need(r,"groupadd");const n=a.filter(x=>x[0]!="-").pop();if(!n)throw"Usage: groupadd [options] GROUP";if(!NAME.test(n))throw`groupadd: '${n}' is not a valid group name`;
+if(n in S.groups)throw`groupadd: group '${n}' already exists`;S.groups[n]=nextId(Object.values(S.groups));P(`[sim] group '${n}' created with GID ${S.groups[n]}`,"nt")},
+groupdel(a,r){need(r,"groupdel");const n=a[0];if(!n)throw"Usage: groupdel [options] GROUP";if(!(n in S.groups))throw`groupdel: group '${n}' does not exist`;
+const p=Object.keys(S.users).find(x=>S.users[x].gid===S.groups[n]);if(p)throw`groupdel: cannot remove the primary group of user '${p}'`;
+delete S.groups[n];Object.values(S.users).forEach(u=>u.g2=u.g2.filter(g=>g!==n));P(`[sim] group '${n}' deleted`,"nt")},
+chown(a,r){const R=a.includes("-R"),ar=a.filter(x=>x!="-R");if(ar.length<2)throw ar.length?`chown: missing operand after '${ar[0]}'`:"chown: missing operand";
+const spec=ar[0],[us,gs]=spec.split(":");let u,g;if(us){if(!(us in S.users))throw`chown: invalid user: '${spec}'`;u=S.users[us].uid}
+if(gs){if(!(gs in S.groups))throw`chown: invalid group: '${spec}'`;g=S.groups[gs]}
+ar.slice(1).forEach(x=>{const p=rp(x);if(!S.fs[p])throw`chown: cannot access '${x}': No such file or directory`;
+if(!r)throw`chown: changing ownership of '${x}': Operation not permitted\n[hint] Only root can change owners: use sudo`;
+(R?sub(p):[p]).forEach(k=>{if(u!==undefined)S.fs[k].u=u;if(g!==undefined)S.fs[k].g=g})})},
+chmod(a,r){const R=a.includes("-R"),ar=a.filter(x=>x!="-R");if(ar.length<2)throw ar.length?`chmod: missing operand after '${ar[0]}'`:"chmod: missing operand";const md=ar[0];
+if(!(/^[0-7]{3,4}$/.test(md)||md.split(",").every(c=>/^[ugoa]*[-+=][rwx]*$/.test(c))))throw`chmod: invalid mode: '${md}'`;
+ar.slice(1).forEach(x=>{const p=rp(x),n=S.fs[p];if(!n)throw`chmod: cannot access '${x}': No such file or directory`;
+if(!r&&n.u!==U().uid)throw`chmod: changing permissions of '${x}': Operation not permitted\n[hint] Only the owner (or root) can chmod`;
+(R?sub(p):[p]).forEach(k=>{S.fs[k].m=newMode(S.fs[k].m,md)})})}};
+const tok=l=>(l.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(t=>/^["']/.test(t)?t.slice(1,-1):t);
+const pth=()=>{const h=U().home;return S.cwd==h?"~":S.cwd.startsWith(h+"/")?"~"+S.cwd.slice(h.length):S.cwd};
+const ph=()=>`<span class="pu">${esc(S.user)}@ubuntu</span>:<span class="pp3">${esc(pth())}</span>${S.user=="root"?"#":"$"} `;
+function exec(line){T().insertAdjacentHTML("beforeend","<div>"+ph()+esc(line)+"</div>");line=line.trim();if(!line){return}
+S.hist.push(line);S.hi=S.hist.length;const a=tok(line);
+try{let root=S.user=="root";
+if(a[0]=="sudo"){a.shift();if(!a.length)throw"usage: sudo command";if(!root&&!allG(S.user).includes("sudo"))throw`${S.user} is not in the sudoers file.  This incident will be reported.`;root=true}
+const f=C[a[0]];if(!f)throw`${a[0]}: command not found\n[hint] Type help to see the commands this simulator supports.`;
+if(!(a[0] in S.used))S.used[a[0]]=1;S.root=root;f(a.slice(1),root)}
+catch(e){P(typeof e=="string"?e:"Internal error: "+e.message,"er")}
+S.root=false;$("#pr").innerHTML=ph();T().scrollTop=T().scrollHeight;rc()}
+function runIn(){const i=$("#in");const v=i.value;i.value="";exec(v);i.focus()}
+function setCmd(c){$("#term").classList.remove("min");const i=$("#in");i.value=c;i.focus()}
+function resetSim(){init();T().innerHTML="";P("Fresh system. You are 'student' (a sudoer). Type help.","nt");$("#pr").innerHTML=ph();rc();for(const k in PB);}
+$("#in").addEventListener("keydown",e=>{const i=e.target;
+if(e.key=="Enter")runIn();else if(e.key=="ArrowUp"){e.preventDefault();if(S.hi>0)i.value=S.hist[--S.hi]}else if(e.key=="ArrowDown"){e.preventDefault();S.hi=Math.min(S.hi+1,S.hist.length);i.value=S.hist[S.hi]||""}
+else if(e.ctrlKey&&e.key=="d"&&!i.value){e.preventDefault();exec("exit")}else if(e.ctrlKey&&e.key=="l"){e.preventDefault();T().innerHTML=""}});
+/* ====================== COURSE CONTENT ====================== */
+const SEC=[
+["Introduction to users and groups","Linux is <b>multi-user</b>: many people share one machine. Each has an <b>account</b> with a unique name and <b>UID</b>. A <b>group</b> (with a <b>GID</b>) bundles accounts. Every user has one <b>primary group</b> (given to files they create) and any number of <b>secondary groups</b>. Normal users: UID ≥ 1000. root: UID 0.","Isolation: Alice cannot read Bob's files and one user's mistake cannot break the system. Groups let a whole team share files without sharing a password.","An office: each employee has a key card (account); departments (groups) unlock shared rooms.",[["id","Shows UID, primary GID and groups. Output: <code>uid=1000(student) gid=1000(student) groups=1000(student),27(sudo)</code>"],["groups","Lists your group names. Output: <code>student sudo</code>"]]],
+["Root and administrative privileges","<b>root</b> is the superuser (<b>UID 0</b>): the kernel skips permission checks for it. On Ubuntu you cannot log in as root directly; you borrow its power with <code>sudo</code>. Prompt <code>$</code> = normal user, <code>#</code> = root.","Someone must install software and manage accounts, but working as root all day is dangerous: one typo can erase the system.","A master key: borrow it for one door (<code>sudo command</code>) or keep it for a while (<code>sudo su</code>).",[["sudo whoami","<code>sudo command</code> runs ONE command as root. Output: <code>root</code>"],["sudo su","Opens a root shell; the prompt turns to <code>#</code> until you leave."],["exit","Leaves the root shell. <b>Ctrl+D</b> does the same: press it in the terminal."]]],
+["Creating and deleting users","<code>useradd</code> creates an account, <code>passwd</code> sets its password, <code>userdel</code> removes it. Syntax: <code>useradd [options] username</code> (the username is mandatory). These tools are used on Debian and descendants such as Ubuntu.","Every person or service needs its own identity so files and permissions can be tracked.","Hiring: HR makes the badge (useradd), the desk (-m home folder) and the PIN (passwd). Firing: take the badge, then decide whether to empty the desk (-r).",[
+["sudo useradd -m alice","<b>-m</b> also creates the home directory /home/alice."],["sudo useradd -m -d /home/johndoe john","<b>-d path</b> sets a custom home directory; with -m it is created."],
+["sudo groupadd staff2","Helper: create a group first (staff already exists)."],["sudo useradd -g staff john","<b>-g group</b> sets the initial (primary) group; it must exist."],["sudo useradd -s /bin/bash john","<b>-s shell</b> sets the login shell (default here: /bin/sh)."],
+['sudo useradd -c "John Doe" john',"<b>-c text</b> stores the full name / info field."],["sudo passwd alice","Sets alice's password (typed twice)."],["sudo userdel alice","Deletes the account but KEEPS the home directory."],["sudo userdel -r alice","<b>-r</b> (or <b>--remove</b>) deletes the account AND its home directory."]]],
+["Managing users","<code>su username</code> switches to another account (<code>exit</code> returns). <code>cat /etc/passwd</code> prints the user database: one line per user, 7 fields separated by colons.","You need to check who exists and to act as another user to test what they can access.","/etc/passwd is the staff directory; su is swapping badges.",[["su alice","Switch user (this simulator skips the password)."],["cat /etc/passwd","Output: <code>student:x:1000:1000:Student:/home/student:/bin/bash</code>"]]],
+["Modifying users: usermod","<code>usermod</code> changes an existing account: <b>-l</b> rename, <b>-g</b> primary group, <b>-G</b> <u>replace</u> secondary groups, <b>-aG</b> <u>append</u> secondary groups.","People change names and roles. Appending is the safe way to add someone to a team.","-G rewrites someone's whole access list; -aG just adds one more door.",[["sudo usermod -l alex alice","Syntax: usermod -l NEW OLD. The home folder name is not changed."],["sudo usermod -g staff alice","Changes the primary group."],["sudo usermod -G developers alice","REPLACES the secondary groups with exactly this list."],["sudo usermod -aG developers,staff alice","<b>-a</b> with <b>-G</b>: appends and keeps old groups."]]],
+["Group management","A group is a named set of users sharing access to files.","Set permissions once for the group instead of for each person.","A chat group: add a person and they see everything shared there.",[["sudo groupadd developers","Creates the group and assigns a GID."],["sudo groupdel developers","Deletes it (refused while it is someone's primary group)."],["sudo usermod -g developers alice","Assign as primary group."],["sudo usermod -aG developers alice","Assign as secondary group."],["groups alice","Output: <code>alice : alice developers</code>"]]],
+["File permissions basics","Every file has an <b>owner (u)</b>, a <b>group (g)</b> and <b>others (o)</b>, each with <b>r</b>ead, <b>w</b>rite and e<b>x</b>ecute bits. <code>ls -l</code> shows them, e.g. <code>-rw-r--r--</code>.","They decide who may see or change what.","A house: the owner has every key, family some, strangers none.",[["ls -l","Output: <code>-rw-r--r-- 1 student student 29 Dec  7 10:00 notes.txt</code>"]]],
+["Permissions: files vs directories","Same letters, different meaning. File: r read, w modify, x execute. Directory: r list names, w create/delete entries, x enter (traverse).","Without x on a directory you cannot reach files inside it, even if you know their names.","A building: r = read the board at the door, x = walk in, w = add or remove rooms.",[["ls -ld /home/student","-d shows the directory itself."],["cd /root","Denied for normal users: /root is drwx------."],["sudo ls /root","root can always enter."]]],
+["Ownership: chown","<code>chown</code> changes the owner and/or group of a file. Only root can do it. <code>-R</code> applies it to a directory and everything inside.","To hand files to the person or team responsible.","Transferring a car title.",[["sudo chown root script.sh","chown user file"],["sudo chown root:staff script.sh","chown user:group file"],["sudo chown -R root:staff project","<b>-R</b> recursive: the folder, its files and subfolders."]]],
+["chmod: symbolic mode","<code>chmod WHO OP PERMS file</code>. WHO: <b>u</b> owner, <b>g</b> group, <b>o</b> others, <b>a</b> all. OP: <b>+</b> add, <b>-</b> remove. PERMS: <b>r w x</b>.","Change one permission without touching the others.","Adding or removing one key from the ring.",[["chmod u+r notes.txt","owner can read"],["chmod g+w notes.txt","group can write"],["chmod o+x script.sh","others can execute"],["chmod a-w notes.txt","remove write for all"]]],
+["chmod: numeric (octal) mode","<b>r=4, w=2, x=1</b>. Add them per category to get 3 digits (owner, group, others): 7=4+2+1=rwx, 6=4+2=rw-, 5=4+1=r-x, 0=---.","Fast and exact: one short number sets everything.","A combination lock with three dials.",[["chmod 644 notes.txt","rw-r--r--: owner read/write; group and others read"],["chmod 755 script.sh","rwxr-xr-x: owner everything; others read/execute"],["chmod 700 notes.txt","rwx------: only the owner"]]],
+["Final practical exercise","Combine everything: build a shared folder for a team. Run each command in the terminal (use <b>sudo</b>) and watch the checklist update. Hints never reveal the full command.","Real administrators do exactly this when a new team starts.","Setting up a new department: staff, a team group, a shared room and its lock.",[]]];
+const Q=[
+["What is root's UID?",["0","1","1000","100"],0,"root is UID 0; normal users start at 1000."],
+["The prompt shows # . What does it mean?",["Normal user","A root shell","An error","A comment"],1,"# marks a superuser shell; $ marks a normal user."],
+["Which command deletes the account bob AND his home directory?",["userdel bob","userdel -r bob","passwd -d bob","useradd -r bob"],1,"-r (or --remove) removes the home too."],
+["In john:x:1001:1000:John Doe:/home/john:/bin/bash, what does x mean?",["Password hash is in /etc/shadow","User is disabled","Execute permission","Empty password"],0,"x is a placeholder: the hash lives in /etc/shadow."],
+["alice is in staff and docker. After: usermod -G developers alice, her secondary groups are…",["staff, docker, developers","developers only","none","error"],1,"-G REPLACES the list; -aG would have appended."],
+["Add bob to developers WITHOUT removing his other groups:",["usermod -G developers bob","usermod -aG developers bob","groupadd bob developers","usermod -g bob developers"],1,"-aG appends."],
+["-rw-r--r--: what can the group do?",["read and write","read only","read and execute","nothing"],1,"Characters 5-7 are r-- : read only."],
+["What does x mean on a directory?",["Run it as a program","Enter / traverse it","List its names","Delete it"],1,"x lets you enter the directory and reach files inside; r lists names."],
+["What does chown -R alice:dev project do?",["Changes owner and group of project and everything inside","Makes it read-only","Renames it","Removes it"],0,"-R is recursive."],
+["What does chmod a-w file do?",["Removes write for everyone","Adds write for everyone","Removes write for owner only","Removes read"],0,"a = all, - = remove, w = write."],
+["chmod 640 file gives…",["rw-r-----","rwxr-----","rw-r--r--","rwx------"],0,"6=rw-, 4=r--, 0=---."],
+["Which command makes developers the group of /shared?",["chown :developers /shared","chmod developers /shared","usermod -G /shared","groupadd /shared"],0,"chown :group changes only the group."],
+["chmod 755 gives others…",["r-x","rwx","r--","nothing"],0,"5 = 4+1 = r-x."],
+["Which file lists the user accounts?",["/etc/passwd","/etc/users","/home","/bin/bash"],0,"/etc/passwd is the user database."],
+["A normal user types: useradd bob. Result?",["Success","Permission denied – needs sudo","Creates a root user","Deletes bob"],1,"Account management needs root privileges."]];
+/* ====================== WIDGETS ====================== */
+const rtH=()=>{const A=[["Read your own files",1,1],["Read other users' private files",0,1],["Install software",0,1],["Create / delete users",0,1],["Delete system files",0,1]];
+return`<button onclick="RT=1-RT;$('#rt').innerHTML=rtH()">⇄ Switch to ${RT?"normal user":"root"}</button><pre class="mini">${RT?"root@ubuntu:~# (UID 0)":"student@ubuntu:~$ (UID 1000)"}</pre>`+A.map(a=>`<div class="ab ${a[RT+1]?"ok":"no"}">${a[RT+1]?"✔":"✘"} ${a[0]}</div>`).join("")};let RT=0;
+const ST={c:["Administrator types: sudo useradd -m alice","Linux adds a line to /etc/passwd","UID 1001 assigned (next free ≥ 1000) + private group","Home directory /home/alice created (because of -m)","Set a password: sudo passwd alice","alice appears in the user list"],
+d:["sudo userdel alice","Line removed from /etc/passwd","Private group alice removed","Home /home/alice is KEPT – orphan files remain"],r:["sudo userdel -r alice","Line removed from /etc/passwd","Private group alice removed","Home /home/alice and its files are DELETED"]};
+const SV={c:[[0,0],[1,0],[1,0],[1,1],[1,1],[1,1]],d:[[1,1],[0,1],[0,1],[0,2]],r:[[1,1],[0,1],[0,1],[0,0]]};let TM=[];
+function vis(s){return`<div class="bx ${s[0]?"":"gone"}">👤 alice<small>UID 1001</small></div><div class="bx ${s[1]==0?"gone":s[1]==2?"orph":""}">📁 /home/alice<small>${s[1]==2?"orphan files":"home"}</small></div>`}
+function anim(k){TM.forEach(clearTimeout);TM=[];$("#st").innerHTML=ST[k].map(s=>`<li>${s}</li>`).join("");$("#vis").innerHTML=vis(k=="c"?[0,0]:[1,1]);
+ST[k].forEach((_,i)=>TM.push(setTimeout(()=>{$("#st").children[i].classList.add("on");$("#vis").innerHTML=vis(SV[k][i])},i*800+200)))}
+const F=[["john","Username","Login name, unique on the system."],["x","Password placeholder","The real hash is in /etc/shadow (root-only)."],["1001","UID","User ID. Normal users ≥ 1000; root = 0."],["1000","Primary GID","Group ID of the primary group (name in /etc/group)."],["John Doe","User information","Full name / comment, set with useradd -c."],["/home/john","Home directory","Where the user starts after login."],["/bin/bash","Login shell","Program started at login, set with -s."]];
+const w3=()=>`<p class="n">Click each field of the line:</p><div class="pw">${F.map((f,i)=>`<span class="f" onclick="fld(${i},this)">${f[0]}</span>`).join(":")}</div><p id="fi" class="n"></p>`;
+function fld(i,e){document.querySelectorAll(".pw .f").forEach(x=>x.classList.remove("sel"));e.classList.add("sel");$("#fi").innerHTML=`<b>${F[i][1]}</b> – ${F[i][2]}`}
+let G5=0;const g5=()=>{const base=["staff","docker"],af=G5==1?["developers"]:G5==2?[...base,"developers"]:base;
+return`<div><button onclick="G5=1;r5()">usermod -G developers alice</button><button onclick="G5=2;r5()">usermod -aG developers alice</button><button onclick="G5=0;r5()">↺ Reset</button></div><p>alice's secondary groups – ${G5?"<b>after</b>":"<b>before</b>"}:</p><div class="chips">${[...new Set([...base,...af])].map(g=>`<span class="chip ${af.includes(g)?(base.includes(g)?"":"new"):"lost"}">${g}</span>`).join("")}</div><p class="n">${G5==1?"-G REPLACED the list: staff and docker are gone!":G5==2?"-aG APPENDED: nothing was lost.":"Run a command to compare."}</p>`};
+const r5=()=>$("#w4").innerHTML=g5();
+const M6={Alice:1,Bob:1,Charlie:0};let L6="Click a person to move them in or out.";
+const w6=()=>`<div class="gbox"><b>👥 developers</b><div class="chips">${Object.keys(M6).filter(k=>M6[k]).map(k=>`<span class="chip" onclick="t6('${k}')">${k}</span>`).join("")||"<i>empty</i>"}</div></div><div class="chips">Outside: ${Object.keys(M6).filter(k=>!M6[k]).map(k=>`<span class="chip" style="background:#789;cursor:pointer" onclick="t6('${k}')">${k}</span>`).join("")||"<i>nobody</i>"}</div><pre class="mini">${L6}</pre>`;
+const t6=k=>{M6[k]^=1;const l=k.toLowerCase();L6=M6[k]?`sudo usermod -aG developers ${l}`:`(removing needs gpasswd -d ${l} developers – outside this chapter)`;$("#w5").innerHTML=w6()};
+const PS="-rw-r--r--";const w7=()=>`<div class="ps">${[...PS].map((c,i)=>`<span class="pc ${i?"c"+(1+((i-1)/3|0)):"ct"}" onclick="p7(${i})">${c}</span>`).join("")}</div><div class="lab"><span>type</span><span>owner (u)</span><span>group (g)</span><span>others (o)</span></div><p id="p7" class="n">Click any character.</p>`;
+function p7(i){const c=PS[i];let t;if(!i)t='Type: "-" regular file, "d" directory.';else{const w=["Owner","Group","Others"][(i-1)/3|0],a=["read","write","execute"][(i-1)%3];t=c=="-"?`${w}: "-" means NO ${a} permission.`:`${w}: "${c}" means they CAN ${a} the file.`}$("#p7").textContent=t}
+let T8="d",B8=[1,0,1];const w8=()=>{const[r,w,x]=B8,d=T8=="d",L=d?[["ls docs",r,"list file names"],["cd docs  /  cat docs/a.txt",x,"enter the directory and reach its files"],["touch docs/new.txt",w&&x,"create/delete entries needs w AND x"]]:[["cat a.txt",r,"read content"],["echo hi >> a.txt",w,"modify content"],["./a.txt",x,"execute it"]];
+return`<div><button class="${d?"sel":""}" onclick="T8='d';r8()">📁 Directory</button><button class="${d?"":"sel"}" onclick="T8='f';r8()">📄 File</button></div>`+["r","w","x"].map((k,i)=>`<label><input type="checkbox" ${B8[i]?"checked":""} onchange="B8[${i}]^=1;r8()"> ${k}</label>`).join(" ")+L.map(l=>`<div class="ab ${l[1]?"ok":"no"}">${l[1]?"🔓":"🔒"} <code>${l[0]}</code> → ${l[1]?"works":"Permission denied"} <small>(${l[2]})</small></div>`).join("")};
+const r8=()=>$("#w7").innerHTML=w8();
+const O0=()=>({p:"root:root",a:"root:root",s:"root:root",b:"root:root",c:"root:root"});let O9=O0();
+const w9=()=>`<div><button onclick="c9(0)">chown alice project</button><button onclick="c9(1)">chown -R alice:developers project</button><button onclick="O9=O0();r9()">↺ Reset</button></div>`+[["p","📁 project",0],["a","📄 report.txt",1],["s","📁 src",1],["b","📄 main.c",2],["c","📄 util.c",2]].map(([k,n,d])=>`<div style="margin-left:${d*24}px" class="tn ${O9[k]!="root:root"?"chg":""}">${n} <code>${O9[k]}</code></div>`).join("")+`<p class="n">Without -R only the folder itself changes; with -R every file and subfolder follows.</p>`;
+const c9=m=>{O9=O0();if(m){for(const k in O9)O9[k]="alice:developers"}else O9.p="alice:root";r9()};const r9=()=>$("#w8").innerHTML=w9();
+const PB={9:[[1,1,0],[1,0,0],[1,0,0]],10:[[1,1,0],[1,0,0],[1,0,0]]};
+function pwH(k){const P=PB[k],o=P.map(b=>b[0]*4+b[1]*2+b[2]),s=P.map(b=>[..."rwx"].map((c,i)=>b[i]?c:"-").join("")),N=["Owner (u)","Group (g)","Others (o)"];
+const sym="chmod "+P.map((b,i)=>"ugo"[i]+"="+[..."rwx"].filter((c,j)=>b[j]).join("")).join(",")+" file";
+return`<table class="pt"><tr><th></th><th>r</th><th>w</th><th>x</th><th>sum</th></tr>`+P.map((b,i)=>`<tr><td>${N[i]}</td>`+b.map((v,j)=>`<td><input type="checkbox" ${v?"checked":""} onchange="PB[${k}][${i}][${j}]^=1;pr(${k})" aria-label="${N[i]} ${"rwx"[j]}"></td>`).join("")+`<td>${b[0]?4:0}+${b[1]?2:0}+${b[2]?1:0} = <b>${o[i]}</b></td></tr>`).join("")+`</table><pre class="mini">ls -l string:  -${s.join("")}\n${k==9?"symbolic:       "+sym:"octal command:  chmod "+o.join("")+" file\nsymbolic:       "+sym}</pre>`
++(k==10?`<div>${[644,755,700,600,777].map(n=>`<button onclick="pset(10,${n})">${n}</button>`).join("")}</div>`:"")
++P.map((b,i)=>`<div class="ab ${b.some(x=>x)?"ok":"no"}">${b.some(x=>x)?"🔓":"🔒"} ${N[i]}: ${["read","write","execute"].filter((_,j)=>b[j]).join(", ")||"no access"}</div>`).join("")}
+const pr=k=>$("#w"+k).innerHTML=pwH(k);const pset=(k,n)=>{PB[k]=String(n).split("").map(d=>[d>>2&1,d>>1&1,d&1]);pr(k)};
+const CK=[["Create the group developers","Which command creates a group?",()=>"developers" in S.groups],
+["Create alice and bob WITH home directories","useradd needs sudo and the -m option",()=>["alice","bob"].every(n=>S.users[n]&&S.fs["/home/"+n])],
+["Set passwords for alice and bob","passwd takes a username; it needs sudo for other users",()=>["alice","bob"].every(n=>S.users[n]&&S.users[n].pw)],
+["Create charlie","One more useradd",()=>!!S.users.charlie],
+["Add alice and bob to developers","Think -aG: append",()=>["alice","bob"].every(n=>S.users[n]&&S.users[n].g2.includes("developers"))],
+["Create the directory /shared","Creating inside / needs root",()=>!!S.fs["/shared"]&&S.fs["/shared"].t=="d"],
+["Make developers the group of /shared","chown can set the group alone: chown :group dir",()=>!!S.fs["/shared"]&&S.fs["/shared"].g===S.groups.developers],
+["Group: full access. Others: none","Octal, three digits – the last one is 0",()=>!!S.fs["/shared"]&&(S.fs["/shared"].m&56)==56&&(S.fs["/shared"].m&7)==0],
+["Verify (ls -l, groups or id, cat /etc/passwd)","Try ls -ld /shared and groups alice",()=>!!(S.used.ls&&(S.used.groups||S.used.id)&&S.used.cat)]];const HS=[];
+const w11=()=>`<p class="n">Use the terminal below – each step turns green when your simulated system matches.</p><ul id="ck" style="list-style:none;padding:0"></ul>`;
+function rc(){const e=$("#ck");if(!e||!S)return;let n=0;e.innerHTML=CK.map((c,i)=>{const ok=c[2]();n+=ok;return`<li class="ab ${ok?"ok":"no"}">${ok?"✔":"☐"} ${c[0]} <button onclick="HS[${i}]^=1;rc()">hint</button>${HS[i]&&!ok?`<br><i class="n">💡 ${c[1]}</i>`:""}</li>`}).join("")+`<li><b>${n}/${CK.length}</b> ${n==CK.length?"🎉 Scenario complete!":""}</li>`;if(n==CK.length)done(11)}
+const W=[()=>`<div class="dia go" id="dia"><div class="sys">🐧 Linux system</div><div class="row"><div class="pp" style="--d:.2s">👩<b>Alice</b><small>UID 1001</small></div><div class="pp" style="--d:.6s">👨<b>Bob</b><small>UID 1002</small></div><div class="pp" style="--d:1s">🧑<b>Charlie</b><small>UID 1003</small></div></div><div class="row"><div class="gb" style="--d:1.5s">👥 developers (GID 2001): Alice + Bob</div></div></div><button onclick="const d=$('#dia');d.classList.remove('go');void d.offsetWidth;d.classList.add('go')">↻ Replay</button><p class="n">Each user is separate; Alice and Bob share a group, so a shared folder can serve both and exclude Charlie.</p>`,
+()=>`<div id="rt">${rtH()}</div>`,()=>`<div><button onclick="anim('c')">▶ useradd -m alice</button><button onclick="anim('d')">▶ userdel alice</button><button onclick="anim('r')">▶ userdel -r alice</button></div><ol id="st" class="st"></ol><div id="vis" class="vis"></div>`,
+w3,g5,w6,w7,w8,w9,()=>pwH(9),()=>pwH(10),w11];
+/* ====================== PAGE ENGINE ====================== */
+let DONE;try{DONE=new Set(JSON.parse(localStorage.getItem("c5")||"[]"))}catch(e){DONE=new Set}
+function done(i){DONE.add(i);try{localStorage.setItem("c5",JSON.stringify([...DONE]))}catch(e){}nav()}
+function qz(i){const q=Q[i];return`<div class="qz"><h3>Check yourself</h3><p>${q[0]}</p>${q[1].map((o,j)=>`<button onclick="ans(${i},${j},this)">${esc(o)}</button>`).join("")}<p class="fb"></p></div>`}
+function ans(i,j,b){const q=Q[i],f=b.parentNode.querySelector(".fb");if(j==q[2]){f.className="fb ok";f.textContent="✔ Correct! "+q[3];done(i)}else{f.className="fb no";f.textContent="✘ Not quite – re-read the cards above, then try again."}}
+let FS=[];function fa(i,j,b){if(FS[i]!==undefined)return;FS[i]=j;const q=Q[i],f=b.parentNode.querySelector(".fb");b.classList.add(j==q[2]?"good":"bad");f.className="fb "+(j==q[2]?"ok":"no");f.textContent=(j==q[2]?"✔ ":"✘ ")+q[3];
+const n=FS.filter((a,k)=>a===Q[k][2]).length,t=FS.filter(a=>a!==undefined).length;$("#fsc").textContent=`Score: ${n}/${Q.length} · answered ${t}/${Q.length}`;if(t==Q.length)done(12)}
+function secH(i){const s=SEC[i];return`<section id="s${i}" hidden><h2>${i+1}. ${s[0]}</h2><div class="cards"><div class="c"><h4>What it is</h4>${s[1]}</div><div class="c"><h4>Why we need it</h4>${s[2]}</div><div class="c"><h4>Analogy</h4>${s[3]}</div></div>`+
+(s[4].length?"<h3>Commands – click to load into the terminal, then press Enter</h3>"+s[4].map(c=>`<div class="cmd"><button data-c='${c[0].replace(/'/g,"&#39;")}' onclick="setCmd(this.dataset.c)">▶ ${esc(c[0])}</button><span>${c[1]}</span></div>`).join(""):"")+
+`<div class="w" id="w${i}">${W[i]()}</div>${i<11?qz(i):""}<p><button onclick="go(${i-1})" ${i?"":"hidden"}>← Previous</button> <button class="pri" onclick="done(${i});go(${i+1})">Complete &amp; next →</button></p></section>`}
+function nav(){$("#nav").innerHTML=[...SEC.map(s=>s[0]),"Final quiz (15 questions)"].map((t,i)=>`<a class="${DONE.has(i)?"ok":""} ${i==CUR?"on":""}" onclick="go(${i})">${i+1}. ${t}</a>`).join("");$("#bar i").style.width=DONE.size/13*100+"%"}
+let CUR=0;function go(i){if(i<0||i>12)return;CUR=i;document.querySelectorAll("section").forEach(s=>s.hidden=s.id!="s"+i);$("#side").classList.remove("open");nav();scrollTo(0,0);if(i==11)rc()}
+$("#main").innerHTML=SEC.map((_,i)=>secH(i)).join("")+`<section id="s12" hidden><h2>13. Final quiz</h2><p id="fsc" class="big">Score: 0/15</p>${Q.map((q,i)=>`<div class="qz"><p><b>${i+1}.</b> ${q[0]}</p>${q[1].map((o,j)=>`<button onclick="fa(${i},${j},this)">${esc(o)}</button>`).join("")}<p class="fb"></p></div>`).join("")}</section>`;
+init();P("Welcome! This is a SIMULATED Ubuntu. You are 'student' (a sudoer). Type help, or click a ▶ command above.","nt");$("#pr").innerHTML=ph();go(0);
+</script></body></html>
